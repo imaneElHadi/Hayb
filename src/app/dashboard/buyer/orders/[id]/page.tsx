@@ -1,3 +1,4 @@
+// src/app/dashboard/buyer/orders/[id]/page.tsx
 import { db } from "@/db";
 import { orders, orderItems } from "@/db/schema/orders";
 import { users } from "@/db/schema/users";
@@ -10,14 +11,22 @@ function centsToMoney(c: unknown) {
   return (Number(c) / 100).toFixed(2);
 }
 
-// Compute roll-up from item statuses
-function rollupStatus(statuses: Array<string>) {
-  const set = new Set(statuses);
-  if (set.size === 0) return "pending";
+// Roll-up computed from NON-cancelled items, unless all are cancelled
+function rollupStatusFromItems(statuses: string[]) {
+  const nonCancelled = statuses.filter((s) => s !== "cancelled");
+  // If every item was cancelled
+  if (statuses.length > 0 && nonCancelled.length === 0) return "cancelled";
+  if (nonCancelled.length === 0) return "pending"; // defensive default
+
+  const set = new Set(nonCancelled);
+  if (set.size === 1) {
+    if (set.has("delivered")) return "delivered";
+    if (set.has("shipped")) return "shipped";
+    if (set.has("confirmed")) return "confirmed";
+    if (set.has("pending")) return "pending";
+  }
   if (set.has("shipped") || set.has("delivered")) return "partially_shipped";
   if (set.has("confirmed")) return "partially_confirmed";
-  if (set.has("pending")) return "pending";
-  if (set.has("cancelled") && set.size === 1) return "cancelled";
   return "pending";
 }
 
@@ -35,7 +44,7 @@ export default async function OrderDetailsPage({
     .select({
       id: orders.id,
       buyerId: orders.buyerId,
-      totalAmount: orders.totalAmount,
+      totalAmount: orders.totalAmount, // original snapshot (we won't display this anymore)
       createdAt: orders.createdAt,
     })
     .from(orders)
@@ -49,7 +58,7 @@ export default async function OrderDetailsPage({
       id: orderItems.id,
       productId: orderItems.productId,
       quantity: orderItems.quantity,
-      price: orderItems.price,
+      price: orderItems.price,            // cents
       productName: orderItems.productName,
       productImage: orderItems.productImage,
       sellerId: orderItems.sellerId,
@@ -70,10 +79,15 @@ export default async function OrderDetailsPage({
           .where(inArray(users.id, sellerIds))
       : [];
 
-  const subtotal = items.reduce((sum, i) => sum + Number(i.price) * i.quantity, 0);
+  // Compute totals excluding cancelled items
+  const activeItems = items.filter((i) => i.shipmentStatus !== "cancelled");
+  const subtotal = activeItems.reduce(
+    (sum, i) => sum + Number(i.price) * i.quantity,
+    0
+  );
 
-  const statuses = items.map((i) => i.shipmentStatus as string);
-  const orderRollup = rollupStatus(statuses);
+  const statuses = items.map((i) => String(i.shipmentStatus));
+  const orderRollup = rollupStatusFromItems(statuses);
 
   return (
     <div className="max-w-3xl mx-auto p-6 space-y-4">
@@ -103,7 +117,7 @@ export default async function OrderDetailsPage({
           </div>
           <div className="text-right">
             <p className="font-bold">
-              Total: ${centsToMoney(order.totalAmount)}
+              Total: ${centsToMoney(subtotal)} {/* NEW: active subtotal */}
             </p>
           </div>
         </div>
@@ -112,7 +126,8 @@ export default async function OrderDetailsPage({
       {/* Line items */}
       <div className="space-y-3">
         {items.map((it) => {
-          const sellerName = sellers.find((s) => s.id === it.sellerId)?.name ?? "Seller";
+          const sellerName =
+            sellers.find((s) => s.id === it.sellerId)?.name ?? "Seller";
           const line = Number(it.price) * it.quantity;
           const canCancel = it.shipmentStatus === "pending";
           const canMarkDelivered = it.shipmentStatus === "shipped";
@@ -136,7 +151,9 @@ export default async function OrderDetailsPage({
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="font-medium">{it.productName}</p>
-                    <p className="text-xs text-gray-500">Seller: {sellerName}</p>
+                    <p className="text-xs text-gray-500">
+                      Seller: {sellerName}
+                    </p>
                   </div>
                   <span
                     className={
@@ -152,13 +169,16 @@ export default async function OrderDetailsPage({
                         : "bg-red-100 text-red-800")
                     }
                   >
-                    {it.shipmentStatus}
+                    {it.shipmentStatus === "shipped"
+                      ? "shipping"
+                      : it.shipmentStatus}
                   </span>
                 </div>
 
                 <p className="text-sm text-gray-500 mt-1">
                   ${centsToMoney(it.price)} × {it.quantity} ={" "}
                   <span className="font-semibold">${centsToMoney(line)}</span>
+                  {/* Note: line is shown even for cancelled items, but total ignores them */}
                 </p>
 
                 {it.trackingNumber && (
@@ -173,7 +193,8 @@ export default async function OrderDetailsPage({
                 )}
                 {it.deliveredAt && (
                   <p className="text-xs text-gray-600">
-                    Delivered: {new Date(String(it.deliveredAt)).toLocaleString()}
+                    Delivered:{" "}
+                    {new Date(String(it.deliveredAt)).toLocaleString()}
                   </p>
                 )}
 

@@ -45,8 +45,11 @@ export async function POST(
     } else if (action === "cancel") {
       patch = { shipmentStatus: "cancelled" };
     } else if (action === "ship") {
-      if (!trackingNumber) return NextResponse.json({ error: "trackingNumber required" }, { status: 400 });
-      patch = { shipmentStatus: "shipped", trackingNumber, shippedAt: new Date() };
+      patch = { 
+        shipmentStatus: "shipped", 
+        trackingNumber: trackingNumber || null, 
+        shippedAt: new Date() 
+      };
     }
 
     const [updated] = await db

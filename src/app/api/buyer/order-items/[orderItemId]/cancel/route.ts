@@ -35,12 +35,8 @@ export async function POST(
       .where(eq(orderItems.id, params.orderItemId))
       .returning({ id: orderItems.id, shipmentStatus: orderItems.shipmentStatus });
 
-    // Return success response instead of redirect for API endpoint
-    return NextResponse.json({ 
-      success: true, 
-      orderId: row.orderId,
-      message: "Order item cancelled successfully" 
-    });
+    // Redirect back to the order page after successful update
+    return NextResponse.redirect(new URL(`/dashboard/buyer/orders/${row.orderId}`, _req.url));
   } catch (e) {
     console.error(e);
     return NextResponse.json({ error: "Server error" }, { status: 500 });
