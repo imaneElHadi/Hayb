@@ -1,0 +1,29 @@
+adminadmin   $2y$10$xNuyjPZVBMj8GKUVMz2S1e4PNOthguj/Rz2az0wn9TBg/laZChTBu
+
+
+adminadmin@gmail.com adminadmin
+seller imanelorex@gmail.com imaneimane
+buyer alibaba@gmail.com alibabaalibaba
+
+
+
+INSERT INTO users (
+  id, email, password, role, profile_image_url, is_blocked, is_admin, created_at, deleted_at
+) VALUES (
+  gen_random_uuid(),
+  'adminadmin@gmail.com',
+  '$2b$10$D.IsVEv97MsIXIDopyZtW.TiQfk8gkn.vksENYxgEu95CmxPsVPti',
+  'admin',
+  '',
+  false,
+  true,
+  NOW(),
+  NULL
+);
+
+
+psql -h localhost -p 5432 -U drizzle_user -d drizzle_db
+
+https://img.icons8.com/?size=100&id=54105&format=png&color=40C057
+
+
