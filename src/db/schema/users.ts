@@ -1,3 +1,4 @@
+
 import { pgTable, uuid, text, boolean, timestamp } from "drizzle-orm/pg-core";
 
 // Users table
@@ -24,6 +25,8 @@ export const buyers = pgTable("buyers", {
 export const sellers = pgTable("sellers", {
   userId: uuid("user_id").primaryKey().references(() => users.id),
   companyName: text("company_name").notNull(),
-  address: text("address").notNull(),
+  address: text("address").notNull(),      // keep your existing column as-is
+  addressUrl: text("address_url"),         // NEW: Google Maps URL (nullable for safe migration)
+  ice: text("ice"),                         // NEW: ICE string (nullable for safe migration)
   isApproved: boolean("is_approved").default(false).notNull(),
 });

@@ -13,37 +13,30 @@ export async function PUT(
     const { name, description, imageUrl, categoryId, price } = body;
 
     const userId = await getUserFromCookie();
-    if (!userId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     const user = await getUserById(userId);
     if (!user || user.role !== "seller") {
       return NextResponse.json({ error: "Forbidden: Not a seller" }, { status: 403 });
     }
 
-    // Verify the product exists and belongs to the seller
-    const existingProduct = await db
+    const existing = await db
       .select()
       .from(products)
-      .where(
-        and(
-          eq(products.id, params.id),
-          eq(products.sellerId, user.id)
-        )
-      )
+      .where(and(eq(products.id, params.id), eq(products.sellerId, user.id)))
       .limit(1);
 
-    if (existingProduct.length === 0) {
+    if (existing.length === 0) {
       return NextResponse.json({ error: "Product not found" }, { status: 404 });
     }
 
-    // Validate required fields
+    // sanitize price -> HT MAD integer
+    const priceHT = Number(String(price).replace(/\D/g, ""));
     const missingFields = [];
     if (!name) missingFields.push("name");
     if (!description) missingFields.push("description");
-    if (!price) missingFields.push("price");
     if (!categoryId) missingFields.push("categoryId");
+    if (!priceHT) missingFields.push("price");
 
     if (missingFields.length > 0) {
       return NextResponse.json(
@@ -52,31 +45,22 @@ export async function PUT(
       );
     }
 
-    // Update the product
     await db
       .update(products)
       .set({
         name,
         description,
-        price,
+        price: priceHT, // HT MAD
         imageUrl,
         categoryId,
         updatedAt: new Date(),
       })
-      .where(
-        and(
-          eq(products.id, params.id),
-          eq(products.sellerId, user.id)
-        )
-      );
+      .where(and(eq(products.id, params.id), eq(products.sellerId, user.id)));
 
-    return NextResponse.json({ 
-      success: true, 
-      message: "Product updated successfully" 
-    });
-
+    return NextResponse.json({ success: true, message: "Product updated successfully" });
   } catch (error) {
     console.error("Update product error:", error);
     return NextResponse.json({ error: "Failed to update product" }, { status: 500 });
   }
-} 
+}
+

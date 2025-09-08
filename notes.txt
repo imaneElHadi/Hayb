@@ -5,21 +5,9 @@ adminadmin@gmail.com adminadmin
 seller imanelorex@gmail.com imaneimane
 buyer alibaba@gmail.com alibabaalibaba
 
+for database >>>>>> npx drizzle-kit studio
 
 
-INSERT INTO users (
-  id, email, password, role, profile_image_url, is_blocked, is_admin, created_at, deleted_at
-) VALUES (
-  gen_random_uuid(),
-  'adminadmin@gmail.com',
-  '$2b$10$D.IsVEv97MsIXIDopyZtW.TiQfk8gkn.vksENYxgEu95CmxPsVPti',
-  'admin',
-  '',
-  false,
-  true,
-  NOW(),
-  NULL
-);
 
 
 psql -h localhost -p 5432 -U drizzle_user -d drizzle_db

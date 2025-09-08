@@ -1,10 +1,3 @@
-
-
-// src/app/dashboard/seller/orders/page.tsx
-
-
-
-
 // src/app/dashboard/seller/orders/page.tsx
 import { redirect } from "next/navigation";
 import Link from "next/link";

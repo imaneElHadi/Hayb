@@ -1,38 +1,3 @@
-// // src/app/dashboard/seller/add/page.tsx
-
-// import { getUserFromCookie, getUserById } from "@/lib/auth";
-// import { redirect } from "next/navigation";
-// import { db } from "@/db";
-// import { categories } from "@/db/schema/categories";
-// import AddProductForm from "@/components/AddProductForm";
-// import Link from "next/link";
-
-// export default async function AddProductPage() {
-//   const userId = await getUserFromCookie();
-//   if (!userId) redirect("/unauthorized");
-
-//   const user = await getUserById(userId);
-//   if (!user || user.role !== "seller") redirect("/unauthorized");
-
-//   const categoryList = await db.select().from(categories);
-
-//   return (
-//     <div className="p-6 max-w-lg mx-auto">
-//       <div className="flex items-center justify-between mb-6">
-//         <h1 className="text-2xl font-bold">➕ Add New Product</h1>
-//         <Link 
-//           href="/dashboard/seller/products" 
-//           className="bg-gray-600 text-white px-4 py-2 rounded-lg hover:bg-gray-700 transition-colors"
-//         >
-//           ← Back to Products
-//         </Link>
-//       </div>
-//       <AddProductForm categories={categoryList} />
-//     </div>
-//   );
-// }
-
-
 // src/app/dashboard/seller/add/page.tsx
 
 import { getUserFromCookie, getUserById } from "@/lib/auth";

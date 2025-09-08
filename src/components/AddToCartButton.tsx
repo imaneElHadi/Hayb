@@ -1,11 +1,14 @@
+
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 
 export default function AddToCartButton({ productId }: { productId: string }) {
   const [loading, setLoading] = useState(false);
   const [ok, setOk] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const router = useRouter();
 
   const addToCart = async () => {
     setLoading(true);
@@ -16,10 +19,19 @@ export default function AddToCartButton({ productId }: { productId: string }) {
         method: "POST",
         body: JSON.stringify({ productId, quantity: 1 }),
       });
+
+      if (res.status === 401) {
+        // not logged in → send to login with return URL
+        const callbackUrl = encodeURIComponent(window.location.href);
+        router.push(`/login?callbackUrl=${callbackUrl}`);
+        return;
+      }
+
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
         throw new Error(data?.error || "Failed to add to cart");
       }
+
       setOk(true);
       setTimeout(() => setOk(false), 1500);
     } catch (e: any) {

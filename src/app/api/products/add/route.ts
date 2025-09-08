@@ -6,29 +6,25 @@ import { getUserFromCookie, getUserById } from "@/lib/auth";
 export async function POST(req: Request) {
   const body = await req.json();
 
-  console.log("📥 Incoming data:", body); // Debugging
-
   const { name, description, imageUrl, categoryId, price } = body;
 
   const userId = await getUserFromCookie();
-  if (!userId) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const user = await getUserById(userId);
   if (!user || user.role !== "seller") {
     return NextResponse.json({ error: "Forbidden: Not a seller" }, { status: 403 });
   }
 
-  // Debug which fields are missing
+  // sanitize price -> HT MAD integer
+  const priceHT = Number(String(price).replace(/\D/g, ""));
   const missingFields = [];
   if (!name) missingFields.push("name");
   if (!description) missingFields.push("description");
-  if (!price) missingFields.push("price");
   if (!categoryId) missingFields.push("categoryId");
+  if (!priceHT) missingFields.push("price");
 
   if (missingFields.length > 0) {
-    console.warn("❌ Missing fields:", missingFields);
     return NextResponse.json(
       { error: `Missing required fields: ${missingFields.join(", ")}` },
       { status: 400 }
@@ -38,10 +34,10 @@ export async function POST(req: Request) {
   await db.insert(products).values({
     name,
     description,
-    price,
+    price: priceHT, // store MAD HT
     imageUrl,
     categoryId,
-    sellerId: user.id, // ✅ Securely injected
+    sellerId: user.id,
     isActive: true,
     createdAt: new Date(),
   });

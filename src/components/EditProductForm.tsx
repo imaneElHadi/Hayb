@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -7,7 +8,7 @@ interface Product {
   id: string;
   name: string;
   description: string;
-  price: number;
+  price: number; // HT MAD
   imageUrl: string | null;
   categoryId: string;
 }
@@ -23,7 +24,11 @@ export default function EditProductForm({
 
   const [name, setName] = useState(product.name);
   const [description, setDescription] = useState(product.description);
-  const [price, setPrice] = useState(product.price.toString());
+
+  // Price HT in MAD
+  const [priceHT, setPriceHT] = useState(String(product.price));
+  const ttc = priceHT ? Math.round(Number(priceHT) * 1.2) : 0;
+
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string>(
     product.imageUrl || ""
@@ -33,11 +38,14 @@ export default function EditProductForm({
   const [isUpdating, setIsUpdating] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
+  function digitsOnly(v: string) {
+    return v.replace(/\D/g, "");
+  }
+
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
       setImageFile(file);
-      // Create preview URL
       const previewUrl = URL.createObjectURL(file);
       setImagePreview(previewUrl);
     }
@@ -68,21 +76,17 @@ export default function EditProductForm({
 
     try {
       let imageUrl = product.imageUrl || "";
-
-      // Upload new image if selected
       if (imageFile) {
         imageUrl = await uploadImage(imageFile);
       }
 
       const res = await fetch(`/api/products/edit/${product.id}`, {
         method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name,
           description,
-          price,
+          price: Number(priceHT), // HT MAD
           imageUrl,
           categoryId,
         }),
@@ -151,16 +155,35 @@ export default function EditProductForm({
           rows={3}
         />
 
-        <input
-          type="number"
-          step="0.01"
-          min="0"
-          placeholder="Price"
-          className="w-full border p-2 rounded"
-          value={price}
-          onChange={(e) => setPrice(e.target.value)}
-          required
-        />
+        {/* Price HT */}
+        <div>
+          <label className="block text-sm font-medium text-brown-700 mb-1">
+            Price (HT) MAD
+          </label>
+          <input
+            inputMode="numeric"
+            pattern="[0-9]*"
+            className="w-full border p-2 rounded"
+            placeholder="Price HT"
+            value={priceHT}
+            onChange={(e) => setPriceHT(digitsOnly(e.target.value))}
+            required
+          />
+          <p className="text-xs text-stone-500 mt-1">No commas or dots.</p>
+        </div>
+
+        {/* Price TTC (auto) */}
+        <div>
+          <label className="block text-sm font-medium text-brown-700 mb-1">
+            Price (TTC) MAD
+          </label>
+          <input
+            value={ttc ? String(ttc) : ""}
+            readOnly
+            className="w-full border p-2 rounded bg-stone-50"
+          />
+          <p className="text-xs text-stone-500 mt-1">Calculated as HT × 1.2</p>
+        </div>
 
         <div className="space-y-2">
           <label className="block text-sm font-medium text-gray-700">

@@ -11,32 +11,36 @@ export default function LoginPage() {
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError("");
 
     const res = await fetch("/api/auth/login", {
-  method: "POST",
-  headers: {
-    "Content-Type": "application/json", // ✅ required
-  },
-  body: JSON.stringify({ email, password }),
-});
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password }),
+    });
 
-    if (res.ok) {
-  const data = await res.json();
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      setError(data?.error || "Login failed");
+      return;
+    }
 
-  if (data.role === "buyer") {
-    router.push("/dashboard/buyer");
-  } else if (data.role === "seller") {
-    router.push("/dashboard/seller");
-  } else if (data.role === "admin") {
-    router.push("/dashboard/admin");
-  } else {
-    setError("Unknown user role");
-  }
-} else {
-  const data = await res.json();
-  setError(data.error || "Login failed");
-}
+    const data = await res.json();
 
+    // ✅ NEW: if the user is an admin, go straight to /admin
+    if (data.isAdmin === true) {
+      router.replace("/admin");
+      return;
+    }
+
+    // ✅ Keep your existing behavior for buyer/seller
+    if (data.role === "buyer") {
+      router.push("/dashboard/buyer");
+    } else if (data.role === "seller") {
+      router.push("/dashboard/seller");
+    } else {
+      setError("Unknown user role");
+    }
   };
 
   return (

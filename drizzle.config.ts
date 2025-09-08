@@ -1,15 +1,13 @@
-import * as dotenv from "dotenv";
-import type { Config } from "drizzle-kit";
 
-dotenv.config(); // ✅ will now correctly load .env
+import { defineConfig } from "drizzle-kit";
 
-const config: Config = {
-  schema: "./src/db/schema",
-  out: "./drizzle",
+export default defineConfig({
+  out: "./drizzle",                // migration folder (will be created)
+  schema: "./src/db/schema/*",     // where your schema files live
   dialect: "postgresql",
   dbCredentials: {
-    url: process.env.DATABASE_URL as string,
+    url: process.env.DATABASE_URL!,  // uses .env
   },
-};
-
-export default config;
+  verbose: true,
+  strict: true,
+});
