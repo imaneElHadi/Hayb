@@ -35,7 +35,7 @@ export default async function BrandsPage() {
   return (
     <main className="max-w-7xl mx-auto px-4 py-10 space-y-8">
       <header className="flex items-center justify-between">
-        <h1 className="text-2xl md:text-3xl font-bold">Brands</h1>
+        <h1 className="text-2xl md:text-3xl font-bold">fournisseurs</h1>
       </header>
 
       {brands.length === 0 ? (

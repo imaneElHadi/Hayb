@@ -48,6 +48,9 @@ export async function middleware(req: NextRequest) {
   return NextResponse.next();
 }
 
+
 export const config = {
-  matcher: ["/admin/:path*"],
+  // protect admin pages AND admin APIs
+  matcher: ["/admin/:path*", "/api/admin/:path*"],
 };
+

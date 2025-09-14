@@ -161,27 +161,17 @@ export default async function HomePage() {
           </div>
 
           <div className="relative">
-            <div className="absolute -top-8 -right-8 w-60 h-60 bg-beige-200/10 rounded-full blur-3xl" />
-            <div className="relative rounded-2xl overflow-hidden shadow-[0_30px_60px_-15px_rgba(0,0,0,0.5)] border border-white/15 aspect-[16/9] bg-brown-700/30">
-              {featured?.imageUrl ? (
-                <img
-                  src={featured.imageUrl}
-                  alt={featured.name}
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <div className="absolute inset-0 grid place-items-center text-beige-200/70 text-sm">
-                  Hero Image
-                </div>
-              )}
-              <div className="absolute inset-0 bg-gradient-to-t from-brown-900/10 to-transparent" />
-            </div>
-            {featured && (
-              <div className="mt-3 text-sm text-beige-200/90">
-                Featured: <span className="font-medium">{featured.name}</span>
-              </div>
-            )}
-          </div>
+  <div className="absolute -top-8 -right-8 w-60 h-60 bg-beige-200/10 rounded-full blur-3xl" />
+  <div className="relative rounded-2xl overflow-hidden shadow-[0_30px_60px_-15px_rgba(0,0,0,0.5)] border border-white/15 aspect-[16/9] bg-brown-700/30">
+    <img
+      src="/image1.png"       // <-- place image at /public/image1.jpg
+      alt="Featured"
+      className="w-full h-full object-cover"
+    />
+    <div className="absolute inset-0 bg-gradient-to-t from-brown-900/10 to-transparent" />
+  </div>
+</div>
+
         </div>
       </section>
 

@@ -71,7 +71,7 @@ export default async function BuyerDashboard({
   return (
     <div className="p-4 md:p-6 max-w-6xl mx-auto bg-[#faf7f2] min-h-screen">
       {/* Header */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 p-4 bg-white rounded-xl shadow-md border border-[#e8e1d4]">
+      {/* <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 p-4 bg-white rounded-xl shadow-md border border-[#e8e1d4]">
         <div className="mb-4 md:mb-0">
           <h1 className="text-2xl md:text-3xl font-bold text-[#3a2615]">
             Welcome back, {buyerName}!
@@ -100,7 +100,7 @@ export default async function BuyerDashboard({
           </Link>
           <LogoutButton />
         </div>
-      </div>
+      </div> */}
 
       {/* Filters */}
       <div className="bg-white p-6 rounded-xl shadow-md border border-[#e8e1d4] mb-8">
